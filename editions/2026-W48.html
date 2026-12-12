@@ -1,0 +1,416 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investment Week in Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a weekly briefing. Masthead, week at a glance, numbers strip, then six section panels, each a summary with a "See more" drawer. */
+/* Dark is the default; the header button switches to light and is remembered per viewer. */
+:root {
+  --bg: #22101e; --panel: #321a2d; --fg: #f6ecf2; --muted: #c9abbd; --line: #4e2d46;
+  --accent: #f4b183; --accent-soft: #42213b;
+  --c-eq: #8fb8ff; --c-bonds: #7fd6c4; --c-macro: #f4b183; --c-cmdty: #e8d36e; --c-earn: #c7a6ff; --c-pm: #ff93b5;
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #16202b; --muted: #5a6573; --line: #dde2e8;
+  --accent: #8a2b5e; --accent-soft: #f6e6ef;
+  --c-eq: #2f5fb8; --c-bonds: #1c7d6c; --c-macro: #b2561c; --c-cmdty: #866f00; --c-earn: #6f45c2; --c-pm: #b3305f;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  transition: background-color .2s ease, color .2s ease;
+}
+.mast-right { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.theme-btn { text-transform: none; }
+.theme-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+  display: grid; gap: 36px;
+}
+.mono { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .04em; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+
+/* Masthead */
+.mast { display: grid; gap: 14px; border-bottom: 2px solid var(--fg); padding-bottom: 22px; }
+.mast-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); text-transform: uppercase; }
+.mast h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 800; letter-spacing: -.03em; }
+.mast h1 span { color: var(--accent); }
+.glance { font-size: 19px; max-width: 68ch; margin: 0; }
+.glance strong { font-weight: 600; }
+
+/* Numbers strip */
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.num { background: var(--panel); padding: 16px 16px 14px; display: grid; gap: 4px; align-content: start; }
+.num b { font-family: var(--font-display); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.num p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+.num .tag { text-transform: uppercase; }
+
+/* Section header row */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.bar h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip, .btn {
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .03em;
+  border: 1px solid var(--line); background: var(--panel); color: var(--fg);
+  padding: 7px 12px; border-radius: 999px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.chip:hover, .btn:hover { border-color: var(--fg); }
+.chip:focus-visible, .btn:focus-visible, .more:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+
+/* Topic panels */
+.topics { display: grid; gap: 20px; }
+.topic {
+  background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c);
+  padding: 22px clamp(16px, 3vw, 30px) 20px; display: grid; gap: 14px; scroll-margin-top: 16px;
+}
+.topic-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.topic h3 { font-size: clamp(24px, 3.4vw, 30px); font-weight: 700; letter-spacing: -.01em; }
+.pulse { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-transform: uppercase; }
+.bars { display: inline-flex; gap: 3px; align-items: flex-end; }
+.bars i { width: 5px; background: var(--line); border-radius: 1px; }
+.bars i:nth-child(1) { height: 7px; } .bars i:nth-child(2) { height: 11px; } .bars i:nth-child(3) { height: 15px; }
+.bars i.on { background: var(--c); }
+.summary { margin: 0; max-width: 70ch; font-size: 18px; }
+.keys { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 75ch; }
+.keys li { display: grid; grid-template-columns: 74px 1fr; gap: 12px; font-size: 16px; line-height: 1.5; }
+.keys .when { color: var(--muted); padding-top: 3px; }
+.more {
+  justify-self: start; font-family: var(--font-display); font-weight: 500; font-size: 15px;
+  background: transparent; color: var(--c); border: 1.5px solid var(--c); border-radius: 6px;
+  padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.more:hover { background: var(--c); color: var(--panel); }
+.more .arrow { transition: transform .2s ease; display: inline-block; }
+.more[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+.deep { border-top: 1px dashed var(--line); padding-top: 18px; display: grid; gap: 18px; }
+.deep h4 { font-family: var(--font-display); font-size: 17px; margin: 0 0 6px; }
+.deep p { margin: 0; max-width: 72ch; font-size: 16.5px; }
+.deep ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; font-size: 16.5px; }
+.why { background: var(--accent-soft); padding: 14px 16px; border-left: 3px solid var(--c); }
+.why p { font-style: italic; }
+.sources { display: grid; gap: 6px; }
+.sources ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
+.sources a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
+.sources .src-note { color: var(--muted); font-size: 13.5px; }
+
+/* Watch list and footer */
+.watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.watch div { border-top: 2px solid var(--fg); padding-top: 10px; font-size: 16px; }
+.watch .mono { color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; }
+footer { color: var(--muted); font-size: 14.5px; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+footer p { margin: 0; max-width: 80ch; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .keys li { grid-template-columns: 1fr; gap: 0; }
+  .num b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .more .arrow { transition: none; } html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+</head><body>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="mast-top mono"><span id="edition-label">Edition 5 · Week 48, 2026</span><span class="mast-right"><span id="edition-range">Covering Nov 16 – Nov 22, 2026</span><button class="btn theme-btn" id="theme-btn" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button></span></div>
+    <h1>Investment Week <span>in Review</span></h1>
+    <p class="glance" id="glance"></p>
+  </header>
+
+  <section aria-labelledby="numbers-h" style="display:grid;gap:12px">
+    <div class="bar"><h2 id="numbers-h">Numbers of the week</h2></div>
+    <div class="numbers" id="numbers"></div>
+  </section>
+
+  <section aria-labelledby="topics-h" style="display:grid;gap:16px">
+    <div class="bar">
+      <h2 id="topics-h">This week, topic by topic</h2>
+      <div class="chips" id="nav"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" id="toggle-all" type="button">Expand all analyses</button></div>
+    <div class="topics" id="topics"></div>
+  </section>
+
+  <section aria-labelledby="watch-h" style="display:grid;gap:14px">
+    <div class="bar"><h2 id="watch-h">What to watch next week</h2></div>
+    <div class="watch" id="watch"></div>
+  </section>
+
+  <footer>
+    <p><strong>How this is made.</strong> Every Monday at 08:00 Lisbon time, Claude reads financial newsrooms (Reuters, Bloomberg, Financial Times, Wall Street Journal, CNBC, Yahoo Finance), central bank releases (Federal Reserve, ECB, Bank of England, Bank of Japan), company results and SEC filings, and market data (US Treasury, CME FedWatch, EIA, World Gold Council, PitchBook), then rewrites this page. Each analysis lists its sources. Nothing here is investment advice.</p>
+    <p>Items marked <em>(reported)</em> come from press reports the company has not confirmed. Some figures reached us through daily news digests that summarize the primary report; those digests are listed as the source so you can trace them.</p>
+  </footer>
+</div>
+
+<script>
+// Weekly content. Each edition replaces this object; the rendering code below stays the same.
+const EDITION = {
+  glance: "<strong>A sharp sell-off, led by AI stocks.</strong> The S&P 500 fell 8.6% to 6,910, its worst week since April 2025, and is now in a correction, more than 10% below its October record. The Nasdaq lost 10%. Nvidia beat forecasts on Nov 17 but its shares fell 22.9%, their worst week since 2008, after a report that SEC staff were looking at possible accounting issues. Chip stocks fell 17%. Anthropic raised $81 billion in the largest IPO on record, but its shares gave back part of their first-day jump. Bonds rallied as investors looked for safety: the 10-year yield fell 24 basis points to 4.91%. The VIX fear gauge nearly doubled to 35.9. Gold, silver, oil and bitcoin all fell.",
+  numbers: [
+    { v: "-8.61%", t: "S&P 500 for the week, to 6,910.39, its worst week since Apr 2025. Nasdaq -10.0%, Dow -8.0%", s: "eq" },
+    { v: "4.91%", t: "10-year Treasury yield on Nov 20, down 24 bp in a week as investors moved into bonds", s: "bonds" },
+    { v: "97.5%", t: "Market odds of a quarter-point Fed hike on Dec 9 (CME FedWatch, Nov 20)", s: "macro" },
+    { v: "-16.2%", t: "Silver for the week. Gold fell about 9% and Brent about 3.4% to $92.57", s: "cmdty" },
+    { v: "-22.9%", t: "Nvidia for the week despite record results, its worst week since Oct 2008", s: "earn" },
+    { v: "$81.3B", t: "Raised in Anthropic's IPO, priced at $83 a share, the largest IPO on record", s: "pm" }
+  ],
+  topics: [
+    {
+      id: "eq", name: "Equities", c: "--c-eq", pulse: 3,
+      summary: "Stocks fell on all five days. The S&P 500 dropped 8.61% to 6,910.39, the Nasdaq 10.02% and the Dow 8.02%, which closed below 50,000 for the first time since June. Friday alone took the S&P 500 down 3.7%. Every sector fell, led by technology (-12.5%). Defensive sectors held up best: consumer staples fell only 2%. The VIX fear gauge jumped from 19.3 to 35.9, its highest close since April 2025. The S&P 500 is now 11.6% below its Oct 6 record, and the Nasdaq-100 is nearly 20% below its peak.",
+      keys: [
+        ["Nov 17", "S&P 500 closes below its 200-day average for the first time since April."],
+        ["Nov 19", "Dow closes below 50,000 for the first time since June."],
+        ["Nov 20", "S&P 500 falls 3.7% and Nasdaq 5.3%; VIX tops 40 during the day."]
+      ],
+      deep: [
+        { h: "Chips at the centre", list: [
+          "The semiconductor index fell 17.1%, its worst week since September 2001. Micron, AMD, Marvell and Arm each lost more than 20%.",
+          "AI cloud companies fell even more: CoreWeave -25.6% and Nebius -29.8%."
+        ]},
+        { h: "Year to date", list: [
+          "S&P 500 +0.9%, Dow +0.2%, Nasdaq -2.7%, Russell 2000 +4.0%.",
+          "Energy is still the best sector this year (+38%); communication services the worst (-14%)."
+        ]}
+      ],
+      why: "Most of this year's gains have now gone. The AI trade drove the market up, and the sell-off shows how exposed index funds are to a handful of tech stocks.",
+      sources: [
+        ["Portfolio Terminal: Week in review, Nov 20", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"],
+        ["The Glass Desk: Weekly market review, Nov 20", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"]
+      ]
+    },
+    {
+      id: "bonds", name: "Bonds and rates", c: "--c-bonds", pulse: 2,
+      summary: "Bonds rallied as investors moved money out of stocks. The 10-year Treasury yield fell 24 basis points to 4.91%, reversing most of the previous week's jump. The 2-year yield fell about 25 bp to 4.63% and the 5-year 28 bp to 4.70%. The 30-year fell about 18 bp to 5.30%. Long-term bond funds (TLT) gained 2.6%. The rally came even though the Fed signalled a December rate hike.",
+      keys: [
+        ["Nov 13", "10-year starts the week at 5.15%."],
+        ["Nov 18", "Fed minutes show nearly all officials expect a December hike."],
+        ["Nov 20", "10-year closes at 4.91%, down 24 bp on the week."]
+      ],
+      deep: [
+        { h: "Credit stays calm", p: "High-yield bond spreads widened only modestly, from 3.23 to 3.52 percentage points, and junk-bond funds lost under 1%. Credit markets are much less worried than stock markets." },
+        { h: "Volatility", p: "The MOVE index of expected bond swings rose to 106 from 99. Bond investors are nervous, but far less so than stock investors." }
+      ],
+      why: "Falling yields cushion the sell-off by lowering mortgage and borrowing costs. They also show investors care more about growth risks than about one more Fed hike.",
+      sources: [
+        ["Portfolio Terminal: Week in review (yields)", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"],
+        ["The Glass Desk: Weekly market review (curve, credit)", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"]
+      ]
+    },
+    {
+      id: "macro", name: "Central banks and macro", c: "--c-macro", pulse: 2,
+      summary: "Minutes of the Fed's October meeting, released Nov 18, showed that nearly all officials expected to raise rates by a quarter point in December. Some had wanted to hike in October, and two raised the idea of a half-point move. Most worried that inflation could stay high even as fuel prices fall. Governor Christopher Waller said a half-point hike may be needed. Futures put the odds of a December hike at 97.5%. October retail sales rose 0.2%, and 0.6% excluding cars.",
+      keys: [
+        ["Nov 17", "October retail sales +0.2%; +0.6% excluding autos."],
+        ["Nov 18", "FOMC minutes: nearly all officials expect a December hike."],
+        ["Nov 20", "Futures price a 97.5% chance of a quarter-point hike on Dec 9."]
+      ],
+      deep: [
+        { h: "Why the Fed may still hike", list: [
+          "Inflation data for October came in hot, and officials fear it will not cool on its own.",
+          "The stock sell-off has not changed the message from Fed speakers so far."
+        ]},
+        { h: "Coming data", list: [
+          "Nov 25: second estimate of Q3 GDP and October PCE inflation, the Fed's preferred measure.",
+          "Dec 4: November jobs report. Dec 8–9: Fed meeting. Dec 10: November CPI."
+        ]}
+      ],
+      why: "A Fed that keeps raising rates while stocks fall removes a familiar safety net. Investors cannot count on rate cuts to stop the decline.",
+      sources: [
+        ["The Glass Desk: Weekly market review (minutes, data)", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"],
+        ["Portfolio Terminal: Week in review (Waller, FedWatch)", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"]
+      ]
+    },
+    {
+      id: "cmdty", name: "Commodities and currencies", c: "--c-cmdty", pulse: 2,
+      summary: "Commodities were sold along with stocks. Silver fell about 16% to near $41 and gold about 9% (GLD), its worst week since March. Oil fell for a third week: Brent lost about 3.4% to $92.57 and US crude 4.4% to $83.41 (January futures). The dollar index edged up 0.4% to 103.8. Bitcoin fell 13.9% to about $58,800 and ether 16% to about $1,620.",
+      keys: [
+        ["Nov 16", "Selling spreads from stocks to precious metals."],
+        ["Nov 19", "New US rule requires licences for advanced chips sent to data centres linked to China."],
+        ["Nov 20", "Bitcoin ends near $58,800, down about 14% on the week."]
+      ],
+      deep: [
+        { h: "Why gold fell in a sell-off", p: "When investors face big losses or margin calls, they often sell what they can, including gold. That is common in the first stage of a sharp sell-off." },
+        { h: "Oil keeps sliding", p: "Brent has fallen from about $118 in late October to near $93. That should ease fuel prices and some inflation pressure in the months ahead." }
+      ],
+      why: "When gold and bitcoin fall alongside stocks, investors are cutting risk across the board. There were few places to hide this week except government bonds.",
+      sources: [
+        ["Portfolio Terminal: Week in review (oil, dollar)", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"],
+        ["The Glass Desk: Weekly market review (metals, crypto)", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"]
+      ]
+    },
+    {
+      id: "earn", name: "Corporate earnings", c: "--c-earn", pulse: 3,
+      summary: "Nvidia's results on Nov 17 were very strong: revenue more than doubled to $115.8 billion, ahead of the roughly $109 billion expected, and it forecast $130 billion for next quarter. The shares still fell every day after, losing 14% on Friday alone after Reuters reported that SEC enforcement staff were looking at possible accounting issues. Reuters noted this does not establish wrongdoing. Nvidia ended the week down 22.9% at $125.53. Walmart beat forecasts and raised its outlook again; Home Depot beat but gave weak guidance.",
+      keys: [
+        ["Nov 17", "Nvidia Q3 revenue $115.8B (+103%); next-quarter guide $130B."],
+        ["Nov 19", "Walmart raises its outlook for the third time this year."],
+        ["Nov 20", "Nvidia falls 14% on a report of an SEC accounting review."]
+      ],
+      deep: [
+        { h: "Nvidia in detail", list: [
+          "Data centre revenue was $107.6B (+110%). Gross margin is guided down to 71–72% from 74.8%.",
+          "The board chair said on the results call that the board does not plan to bring back Jensen Huang. Huang faces closed-door interviews with three House committees on Dec 1."
+        ]},
+        { h: "Other results", list: [
+          "Home Depot fell 2.5% on weak year-end guidance and named CFO Richard McPhail as CEO.",
+          "Palo Alto Networks rose about 6.5% on the week, one of the few gainers."
+        ]}
+      ],
+      why: "Good numbers were not enough. When investors start to doubt a market leader's governance or accounts, results matter less than trust.",
+      sources: [
+        ["The Glass Desk: Weekly market review (Nvidia, Walmart)", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"],
+        ["Portfolio Terminal: Week in review (Nvidia)", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"]
+      ]
+    },
+    {
+      id: "pm", name: "IPOs and private markets", c: "--c-pm", pulse: 3,
+      summary: "Anthropic priced its IPO on Nov 18 at $83 a share, above its $70–78 range, and sold 980 million shares to raise $81.3 billion, the largest IPO on record. It also closed a $26 billion private placement at the same price, with AMD, Broadcom, Google and TSMC among the buyers. The shares opened on the Nasdaq at $111.50 on Nov 19 and closed the day up 17% at $97.17, then fell 8.5% on Friday to $88.91.",
+      keys: [
+        ["Nov 18", "Anthropic prices at $83, above range; 980M shares."],
+        ["Nov 19", "Anthropic opens at $111.50 and closes at $97.17."],
+        ["Nov 20", "Anthropic falls 8.5% to $88.91 as AI stocks slide."]
+      ],
+      deep: [
+        { h: "Timing", list: [
+          "The deal was priced just before the worst of the sell-off. Demand was strong enough to raise both the price and the share count.",
+          "Some commentators saw the listing as a 'sell the news' moment for AI stocks."
+        ]},
+        { h: "What to look for", p: "Whether Anthropic holds above its $83 offer price, and whether other AI companies such as Nscale delay their listings in a weaker market." }
+      ],
+      why: "The record IPO shows how much money investors are still willing to put into AI. Its quick fall from the first-day high shows how fast that mood can change.",
+      sources: [
+        ["Portfolio Terminal: Week in review (Anthropic prospectus)", "https://portfolio-terminal.com/blog/stock-market-week-in-review-november-20-2026"],
+        ["The Glass Desk: Weekly market review (Anthropic trading)", "https://theglassdesk.substack.com/p/weekly-market-review-nov-20-2026"]
+      ]
+    }
+  ],
+  watch: [
+    ["GDP and PCE inflation, Nov 25", "The Fed's preferred inflation gauge, out the day before Thanksgiving."],
+    ["Thanksgiving week", "US markets close on Nov 26 and shut early on Nov 27, so trading may be thin and jumpy."],
+    ["Nvidia and the SEC", "Any statement on the reported accounting review, and the CEO's House interviews on Dec 1."],
+    ["Fed decision, Dec 9", "A quarter-point hike is almost fully priced. Watch for any talk of pausing after the sell-off."]
+  ]
+};
+
+// Sections always appear in alphabetical order
+EDITION.topics.sort((a, b) => a.name.localeCompare(b.name));
+const pulseLabel = ["", "Quiet week", "Active week", "Very active week"];
+const byId = Object.fromEntries(EDITION.topics.map(t => [t.id, t]));
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+document.getElementById("glance").innerHTML = EDITION.glance;
+
+const nums = document.getElementById("numbers");
+EDITION.numbers.forEach(n => {
+  const t = byId[n.s];
+  const box = el("div", "num");
+  box.style.setProperty("--c", `var(${t.c})`);
+  const tag = el("a", "mono tag");
+  tag.href = "#" + t.id; tag.style.color = `var(${t.c})`; tag.style.textDecoration = "none"; tag.textContent = t.name;
+  box.append(tag, el("b", null, n.v), el("p", null, n.t));
+  nums.append(box);
+});
+
+const nav = document.getElementById("nav");
+const topics = document.getElementById("topics");
+EDITION.topics.forEach(t => {
+  const chip = el("a", "chip");
+  chip.href = "#" + t.id; chip.style.setProperty("--c", `var(${t.c})`);
+  chip.append(el("span", "dot"), document.createTextNode(t.name));
+  nav.append(chip);
+
+  const art = el("article", "topic"); art.id = t.id;
+  art.style.setProperty("--c", `var(${t.c})`);
+  const head = el("div", "topic-head");
+  const pulse = el("span", "pulse mono");
+  const bars = el("span", "bars"); bars.setAttribute("aria-hidden", "true");
+  for (let i = 1; i <= 3; i++) { const b = el("i"); if (i <= t.pulse) b.className = "on"; bars.append(b); }
+  pulse.append(bars, document.createTextNode(pulseLabel[t.pulse]));
+  head.append(el("h3", null, t.name), pulse);
+
+  const keys = el("ul", "keys");
+  t.keys.forEach(([w, txt]) => { const li = el("li"); li.append(el("span", "when mono", w), el("span", null, txt)); keys.append(li); });
+
+  const btn = el("button", "more"); btn.type = "button";
+  btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", t.id + "-deep");
+  const label = el("span", null, "See more"); const arrow = el("span", "arrow", "▾"); arrow.setAttribute("aria-hidden", "true");
+  btn.append(label, arrow);
+
+  const deep = el("div", "deep"); deep.id = t.id + "-deep"; deep.hidden = true;
+  t.deep.forEach(d => {
+    const blk = el("div"); blk.append(el("h4", null, d.h));
+    if (d.p) blk.append(el("p", null, d.p));
+    if (d.list) { const ul = el("ul"); d.list.forEach(x => ul.append(el("li", null, x))); blk.append(ul); }
+    deep.append(blk);
+  });
+  const why = el("div", "why"); why.append(el("h4", null, "Why it matters"), el("p", null, t.why)); deep.append(why);
+  const src = el("div", "sources"); src.append(el("h4", null, "Sources"));
+  const ol = el("ol");
+  t.sources.forEach(([name, url]) => { const li = el("li"); const a = el("a", null, name); a.href = url; a.target = "_blank"; a.rel = "noopener"; li.append(a); ol.append(li); });
+  src.append(ol); deep.append(src);
+
+  btn.addEventListener("click", () => setOpen(t.id, deep.hidden));
+  art.append(head, el("p", "summary", t.summary), keys, btn, deep);
+  topics.append(art);
+});
+
+function setOpen(id, open) {
+  const deep = document.getElementById(id + "-deep");
+  const btn = document.querySelector(`[aria-controls="${id}-deep"]`);
+  deep.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  btn.firstChild.textContent = open ? "Show less" : "See more";
+  syncAll();
+}
+const toggleAll = document.getElementById("toggle-all");
+function syncAll() {
+  const allOpen = EDITION.topics.every(t => !document.getElementById(t.id + "-deep").hidden);
+  toggleAll.textContent = allOpen ? "Collapse all analyses" : "Expand all analyses";
+}
+toggleAll.addEventListener("click", () => {
+  const allOpen = EDITION.topics.every(t => !document.getElementById(t.id + "-deep").hidden);
+  EDITION.topics.forEach(t => setOpen(t.id, !allOpen));
+});
+
+const watch = document.getElementById("watch");
+EDITION.watch.forEach(([k, v]) => { const d = el("div"); d.append(el("span", "mono", k), document.createTextNode(v)); watch.append(d); });
+
+// Light / dark toggle: dark by default, choice remembered in this browser only
+const themeBtn = document.getElementById("theme-btn");
+const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function applyTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  const next = mode === "dark" ? "light" : "dark";
+  themeBtn.innerHTML = (next === "light" ? sunIcon : moonIcon) + `<span>${next === "light" ? "Light" : "Dark"}</span>`;
+  themeBtn.setAttribute("aria-label", `Switch to ${next} mode`);
+}
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("investweekly-theme") || "dark"; } catch (e) {}
+applyTheme(savedTheme === "light" ? "light" : "dark");
+themeBtn.addEventListener("click", () => {
+  const mode = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(mode);
+  try { localStorage.setItem("investweekly-theme", mode); } catch (e) {}
+});
+
+// Open a section's analysis when the link points at it
+const h = location.hash.slice(1);
+if (byId[h]) { setOpen(h, true); document.getElementById(h).scrollIntoView(); }
+</script>
+</body></html>
